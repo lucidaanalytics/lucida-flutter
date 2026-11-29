@@ -97,6 +97,7 @@ class Lucida {
   /// Header helper for your own backend calls; see [TracingHeaders].
   TracingHeaders get tracing => core.tracing;
   void group(String type, String key, [Map<String, dynamic>? props]) => core.group(type, key, props);
+
   /// `resetDeviceId` also forgets the stable `$device_id`.
   void reset({bool resetDeviceId = false}) {
     replay?.clearSpool();
