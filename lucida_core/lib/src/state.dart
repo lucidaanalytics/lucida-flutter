@@ -94,10 +94,11 @@ class SessionManager {
   final int maxMs;
   final String windowId = uuidv7(DateTime.now().millisecondsSinceEpoch);
 
-  String touch() {
+  /// Records activity and returns the session id, rotating when idle or too old (`force`: always, for `startSession()`).
+  String touch({bool force = false}) {
     final t = _now();
     var s = _load(_s, 'lc_session');
-    final fresh = s == null || t - (s['last'] as int) > idleMs || t - (s['start'] as int) > maxMs;
+    final fresh = force || s == null || t - (s['last'] as int) > idleMs || t - (s['start'] as int) > maxMs;
     if (fresh) s = {'id': uuidv7(t), 'start': t};
     s['last'] = t;
     _s.set('lc_session', jsonEncode(s));

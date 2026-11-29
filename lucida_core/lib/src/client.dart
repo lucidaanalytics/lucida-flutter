@@ -82,6 +82,12 @@ class Lucida {
   /// Current session id; reading it extends the idle window, like iOS `sessionId`.
   String get sessionId => core.session.touch();
 
+  /// Start a new session now, whatever the idle and max-age limits say (replay starts a new recording with it).
+  void startSession() => core.session.touch(force: true);
+
+  /// End the current session; the next event starts a new one.
+  void endSession() => core.session.reset();
+
   /// Runtime debug toggle.
   void debug(bool on) => core.debug = on;
 
@@ -91,9 +97,10 @@ class Lucida {
   /// Header helper for your own backend calls; see [TracingHeaders].
   TracingHeaders get tracing => core.tracing;
   void group(String type, String key, [Map<String, dynamic>? props]) => core.group(type, key, props);
-  void reset() {
+  /// `resetDeviceId` also forgets the stable `$device_id`.
+  void reset({bool resetDeviceId = false}) {
     replay?.clearSpool();
-    core.reset();
+    core.reset(resetDeviceId: resetDeviceId);
     _reloadAll();
   }
 

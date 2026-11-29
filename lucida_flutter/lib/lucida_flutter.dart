@@ -2,6 +2,7 @@
 library;
 
 export 'src/autocapture_widget.dart' show LucidaAutocapture, LucidaMark;
+export 'src/client_http.dart' show ClientHttp;
 export 'src/guide_presenter.dart' show DialogGuidePresenter;
 export 'src/native_install.dart' show createLucida, nativeInstallSource;
 export 'src/prefs_store.dart' show PrefsStore;

@@ -168,10 +168,16 @@ void main() {
     t.core.capture('z');
     expect(seen.last['\$groups'], {'company': 'acme'});
     expect(seen.last['properties']['plan'], 'pro');
+    final device = seen.last['properties']['\$device_id'] as String;
+    expect(device.length, 36);
     t.core.reset();
     expect(t.core.distinctId, isNot('u2'));
     t.core.capture('after');
     expect(seen.last.containsKey('\$groups'), isFalse);
+    expect(seen.last['properties']['\$device_id'], device);
+    t.core.reset(resetDeviceId: true);
+    t.core.capture('new_device');
+    expect(seen.last['properties']['\$device_id'], isNot(device));
   });
 
   test('session rotates after 30 minutes idle', () {
@@ -202,6 +208,30 @@ void main() {
     expect(lc.core.capture('e')!['properties']['\$session_id'], sid);
     clock += 31 * 60000;
     expect(lc.sessionId, isNot(sid));
+  });
+
+  test('startSession forces a new session and endSession clears it', () {
+    final lc = Lucida(
+        CoreConfig(
+          apiKey: 'lc_pk_x',
+          apiHost: 'https://ingest.test/',
+          http: FakeHttp(),
+          store: MemoryStore(),
+          libName: 'lucida-dart',
+          libVersion: '0.1.0',
+          now: () => clock,
+          flushAt: 100,
+          flushIntervalMs: 60000,
+          random: () => 0,
+        ),
+        appVersion: '1.0');
+    final first = lc.sessionId;
+    expect(lc.sessionId, first);
+    lc.startSession();
+    final second = lc.sessionId;
+    expect(second, isNot(first));
+    lc.endSession();
+    expect(lc.sessionId, isNot(second));
   });
 
   test('screen view', () {

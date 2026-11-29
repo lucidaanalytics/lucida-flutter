@@ -23,7 +23,8 @@ runApp(LucidaProvider(client: lucida, child: MaterialApp(navigatorObservers: [Lu
 lucida.optIn();
 ```
 
-`IoHttp` is exported from `package:lucida_core/lucida_io.dart` (dart:io; keeps the core barrel platform-free).
+`IoHttp` is exported from `package:lucida_core/lucida_io.dart` (dart:io; keeps the core barrel platform-free). Flutter web
+(and any platform) can pass `ClientHttp()` from `lucida_flutter` instead; macOS and web are supported plugin platforms.
 
 ## Wire contract
 
@@ -37,7 +38,7 @@ Build the client with `createLucida(...)` (from `lucida_flutter`, same arguments
 `$app_installed` carries install attribution by default; `installAttribution: false` opts out. (`lucida_core`'s plain
 `Lucida(...)` stays injectable: pass `installSource: nativeInstallSource()` yourself.) Android: Play Install Referrer
 (`$install_store=google_play`, `$install_referrer`, `$install_referrer_click_ts`, `$install_begin_ts`, parsed `$utm_*`
-and click ids). iOS: the AdServices token is read natively and POSTed (text/plain, 10 s timeout, 404 retried) to Apple;
+and click ids). iOS and macOS: the AdServices token is read natively and POSTed (text/plain, 10 s timeout, 404 retried) to Apple;
 props `$install_store=app_store`, `$install_adservices_attribution`, `$utm_*`, `$asa_*`. Any failure sends the event with
 `$install_store` only (or nothing extra without the plugin). The Android plugin depends on
 `com.android.installreferrer:installreferrer` (Apache-2.0). Pure-Dart parsers: `installReferrerProps`, `appStoreInstallProps`.

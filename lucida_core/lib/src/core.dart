@@ -152,6 +152,16 @@ class Core {
   String? get anonDistinctId => identity.priorAnonId;
   bool get isOptedOut => !consent.has('analytics');
 
+  /// Stable per-install id stamped as `$device_id` (unique devices, device-bucketed flags). Consent-gated
+  /// storage; survives [reset] (it names the device, not the user) unless `resetDeviceId` is passed.
+  String get deviceId {
+    final d = gated.get('lc_device_id');
+    if (d != null && d.isNotEmpty) return d;
+    final fresh = uuidv7(now());
+    gated.set('lc_device_id', fresh);
+    return fresh;
+  }
+
   void debugLog(String msg) {
     if (debug) (c.log ?? (m) => print('[lucida] $m'))(msg);
   }
@@ -187,6 +197,7 @@ class Core {
         ...props,
         '\$session_id': sid,
         '\$window_id': session.windowId,
+        '\$device_id': deviceId,
         '\$lib': c.libName,
         '\$lib_version': c.libVersion,
         if (_person.personless(event)) '\$process_person_profile': false,
@@ -232,7 +243,8 @@ class Core {
     return capture('\$set', const {}, set, setOnce);
   }
 
-  void reset() {
+  void reset({bool resetDeviceId = false}) {
+    if (resetDeviceId) gated.remove('lc_device_id');
     _person.reset();
     identity.reset();
     _props.clear();

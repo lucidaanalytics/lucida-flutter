@@ -11,6 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
   lucida_core: ^0.1.0
+  flutter_web_plugins:
+    sdk: flutter
+  http: ">=1.1.0 <2.0.0"
   shared_preferences: ^2.2.0
 dev_dependencies:
   flutter_test:
@@ -23,3 +26,10 @@ flutter:
         pluginClass: LucidaFlutterPlugin
       ios:
         pluginClass: LucidaFlutterPlugin
+        sharedDarwinSource: true
+      macos:
+        pluginClass: LucidaFlutterPlugin
+        sharedDarwinSource: true
+      web:
+        pluginClass: LucidaFlutterWeb
+        fileName: src/web_plugin.dart

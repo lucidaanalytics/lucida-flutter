@@ -1,16 +1,21 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:lucida_core/lucida_core.dart';
-import 'package:lucida_core/lucida_io.dart';
+
+import 'client_http.dart';
 
 const _channel = MethodChannel('lucida_flutter/install');
 
 /// Install attribution for `Lucida(..., installSource: nativeInstallSource())`: Play Install Referrer on Android,
-/// AdServices token on iOS (resolved over [http], default dart:io with a 10 s timeout). Without the native plugin
-/// or on any failure it degrades to no extra props.
-InstallSource nativeInstallSource({HttpPort? http}) => installSourceFrom(
-      () => _channel.invokeMapMethod<dynamic, dynamic>('installInfo'),
-      http ?? IoHttp(timeout: const Duration(seconds: 10)),
-    );
+/// AdServices token on iOS and macOS (resolved over [http], default [ClientHttp] with a 10 s timeout). On web
+/// ([web], default `kIsWeb`), without the native plugin or on any failure it degrades to no extra props.
+InstallSource nativeInstallSource({HttpPort? http, bool web = kIsWeb}) {
+  if (web) return () async => <String, dynamic>{};
+  return installSourceFrom(
+    () => _channel.invokeMapMethod<dynamic, dynamic>('installInfo'),
+    http ?? ClientHttp(timeout: const Duration(seconds: 10)),
+  );
+}
 
 /// The Flutter entry point: a [Lucida] whose first-open `$app_installed` carries Play Install Referrer / AdServices
 /// attribution by default. `installAttribution: false` opts out; `installSource` overrides the native source.

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucida_core/lucida_core.dart';
@@ -19,13 +20,16 @@ class LucidaReplayBoundary extends StatelessWidget {
 /// [ScreenshotSource] over [LucidaReplayBoundary]: takes the layer synchronously (`toImageSync`, same frame as the tree
 /// walk), paints the plan on a [ui.PictureRecorder] canvas (mask, unmask restored from the original, sensitive last)
 /// and only then encodes PNG, so masked pixels never exist in what leaves the device.
-/// Platform views (maps, webviews) are not part of the layer tree and come out blank.
+/// Platform views (maps, webviews) are not part of the layer tree and come out blank. Native only: on web ([web],
+/// default `kIsWeb`) it returns null, so replay falls back to the widget-tree wireframe.
 class FlutterScreenshots implements ScreenshotSource {
-  FlutterScreenshots({this.maskColor = const Color(0xFF000000)});
+  FlutterScreenshots({this.maskColor = const Color(0xFF000000), this.web = kIsWeb});
   final Color maskColor;
+  final bool web;
 
   @override
   Future<String?> capture(ScreenshotMaskPlan plan) async {
+    if (web) return null;
     final img = await maskedImage(plan);
     if (img == null) return null;
     try {
